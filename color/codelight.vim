@@ -3,8 +3,11 @@
 
 scriptencoding utf-8
 
-if &t_Co < 256
-    echohl ErrorMsg | echomsg '256 colors is required, t_Co:' &t_Co | echohl NONE
+" 256 colors cannot be supported
+" color of macro
+
+if !has("gui_running") && &t_Co < 256
+    echohl ErrorMsg | echomsg 'termguicolors (24-bit color) is required, t_Co:' &t_Co | echohl NONE
     finish
 endif
 
@@ -18,16 +21,16 @@ let g:colors_name="codelight"
 " Highlighting function
 fun! <sid>hi(group, fg, bg, attr, sp)
   if !empty(a:fg)
-    exec "hi " . a:group . " guifg=" . a:fg.gui . " ctermfg=" . a:fg.cterm256
+    exec "hi " . a:group . " guifg=" . a:fg
   endif
   if !empty(a:bg)
-    exec "hi " . a:group . " guibg=" . a:bg.gui . " ctermbg=" . a:bg.cterm256
+    exec "hi " . a:group . " guibg=" . a:bg
   endif
   if a:attr != ""
     exec "hi " . a:group . " gui=" . a:attr . " cterm=" . a:attr
   endif
   if !empty(a:sp)     " guisp is special color, for example, strikethrough.
-    exec "hi " . a:group . " guisp=" . a:sp.gui
+    exec "hi " . a:group . " guisp=" . a:sp
   endif
 endfun
 " Choose old or new name for Treesitter groups depending on Neovim version
@@ -50,64 +53,70 @@ if !exists("g:codelight_italics")
 endif
 
 " Basic colors:
-let s:clrNone      = {'gui': 'NONE',    'cterm256': 'NONE'}
-let s:clrBack      = {'gui': '#f2ffe6', 'cterm256': '255'}
-let s:clrBack1     = {'gui': '#E9FCE1', 'cterm256': '255'}
-let s:clrBack2     = {'gui': '#E0FADB', 'cterm256': '194'}
-let s:clrBack3     = {'gui': '#ecfac8', 'cterm256': '230'}
-let s:clrFront     = {'gui': '#406080', 'cterm256': '60'}
-let s:clrFront1    = {'gui': '#264F78', 'cterm256': '24'}
-let s:clrFront2    = {'gui': '#37516c', 'cterm256': '239'}
+let s:clrNone               = 'NONE'
+let s:clrMainBack           = '#f2ffe6'   " main background: honeydew green
+let s:clrContrastBack1      = '#E9FCE1'   " low contrast to main bg: color column and stl NC
+let s:clrContrastBack2      = '#E0FADB'   " low contrast to main bg: statusline and vertsplit
+let s:clrContrastBack3      = '#dafbe1'   " low contrast to main bg: light green (reserved)
+let s:clrContrastBack4      = '#c8fac8'   " low contrast to main bg: diffadd
+let s:clrContrastBack5      = '#ecfac8'   " high contrast to main bg: cursor line
+let s:clrContrastBack6      = '#cef2aa'   " high contrast to main bg: selection in visual mode
+let s:clrContrastBack7      = '#a9ce81'   " high contrast to main bg: dark sea green (reserved)
+let s:clrMainFront          = '#406080'
+let s:clrContrastFront1     = '#264F78'
+let s:clrContrastFront2     = '#37516c'   " (reserved)
 
 " General appearance colors:
-let s:clrNormalWindow        = {'fg': s:clrFront, 'bg': s:clrBack}
+let s:clrNormalWindow        = {'fg': s:clrMainFront, 'bg': s:clrMainBack}
 if g:codelight_transparent 
-  let s:clrNormalWindow      = {'fg': s:clrFront, 'bg': s:clrNone}
+  let s:clrNormalWindow      = {'fg': s:clrMainFront, 'bg': s:clrNone}
 endif
-let s:clrTabline             = { 'fg': s:clrFront1,                           'bg': {'gui': '#e7edd9', 'cterm256': '253'}}
-let s:clrStatusLineNC        = { 'fg': s:clrFront1,                           'bg': {'gui': '#dae6da', 'cterm256': '253'}}
-let s:clrStatusLine          = { 'fg': s:clrFront1,                           'bg': s:clrBack1}
-let s:clrCursorLine          = { 'fg': {},                                    'bg': s:clrBack3}
-let s:clrCursorLineNr        = { 'fg': s:clrFront,                            'bg': s:clrBack3}
-let s:clrCursor              = { 'fg': s:clrFront1,                           'bg': {'gui': '#AEAFAD', 'cterm256': '145'}}
-let s:clrLineNumber          = { 'fg': {'gui': '#acb6c0', 'cterm256': '249'}, 'bg': s:clrBack}
-let s:clrSelection           = { 'fg': s:clrNone,                             'bg': {'gui': '#cef2aa', 'cterm256': '193'}}
-let s:clrColorColumn         = { 'fg': {},                                    'bg': s:clrBack1}
-let s:clrVertSplit           = { 'fg': {'gui': '#acb6c0', 'cterm256': '249'}, 'bg': s:clrBack2}
-let s:clrModeMsg             = { 'fg': s:clrFront,                            'bg': {'gui': '#e7edd9', 'cterm256': '253'}}
-let s:clrFold                = { 'fg': {'gui': '#6090c0', 'cterm256': '67'},  'bg': {'gui': '#daf2da', 'cterm256': '194'}}
-let s:clrDiffAdd             = { 'fg': s:clrFront,                            'bg': {'gui': '#c8fac8', 'cterm256': '187'}}
-let s:clrDiffChange          = { 'fg': s:clrFront,                            'bg': {'gui': '#86bed7', 'cterm256': '110'}}
-let s:clrDiffDelete          = { 'fg': s:clrFront,                            'bg': {'gui': '#ffcccc', 'cterm256': '174'}}
-let s:clrDiffText            = { 'fg': s:clrFront,                            'bg': {'gui': '#C5DFEE', 'cterm256': '116'}}
-let s:clrSearch              = { 'fg': s:clrFront2,                           'bg': {'gui': '#ffb870', 'cterm256': '215'}}
-let s:clrPopupWindow         = { 'fg': {'gui': '#BBBBBB', 'cterm256': '250'}, 'bg': {'gui': '#e6f2e6', 'cterm256': '255'}}
-let s:clrPopupSelection      = { 'fg': {'gui': '#BBBBBB', 'cterm256': '250'}, 'bg': {'gui': '#cef2aa', 'cterm256': '193'}}
-let s:clrPopupScrollbar      = { 'fg': {},                                    'bg': {'gui': '#e6f2e6', 'cterm256': '255'}}
-let s:clrPopupScrollbarThumb = { 'fg': {},                                    'bg': {'gui': '#BBBBBB', 'cterm256': '250'}}
+let s:clrTabline             = {'fg': s:clrContrastFront1,  'bg': '#e7edd9'}
+let s:clrStatusLineNC        = {'fg': s:clrContrastFront1,  'bg': s:clrContrastBack1}
+let s:clrStatusLine          = {'fg': s:clrContrastFront1,  'bg': s:clrContrastBack2}
+let s:clrCursorLine          = {'fg': {},                   'bg': s:clrContrastBack5}
+let s:clrCursorLineNr        = {'fg': s:clrMainFront,       'bg': s:clrContrastBack5}
+let s:clrCursor              = {'fg': s:clrMainFront,       'bg': '#AEAFAD'}
+let s:clrLineNumber          = {'fg': '#acb6c0',            'bg': s:clrMainBack}
+let s:clrSelection           = {'fg': s:clrNone,            'bg': s:clrContrastBack6}
+let s:clrColorColumn         = {'fg': {},                   'bg': s:clrContrastBack1}
+let s:clrVertSplit           = {'fg': '#acb6c0',            'bg': s:clrContrastBack2}
+let s:clrModeMsg             = {'fg': s:clrMainFront,       'bg': '#e7edd9'}
+let s:clrFold                = {'fg': '#6090c0',            'bg': '#daf2da'}
+let s:clrDiffAdd             = {'fg': s:clrMainFront,       'bg': s:clrContrastBack4}
+let s:clrDiffChange          = {'fg': s:clrMainFront,       'bg': '#86bed7'}
+let s:clrDiffDelete          = {'fg': s:clrMainFront,       'bg': '#ffcccc'}
+let s:clrDiffText            = {'fg': s:clrMainFront,       'bg': '#C5DFEE'}
+let s:clrSearch              = {'fg': s:clrMainFront,       'bg': '#ffb870'}
+let s:clrPopupWindow         = {'fg': s:clrMainFront,       'bg': '#e6f2e6'}
+let s:clrPopupSelection      = {'fg': s:clrMainFront,       'bg': s:clrContrastBack6}
+let s:clrPopupScrollbar      = {'fg': {},                   'bg': '#e6f2e6'}
+let s:clrPopupScrollbarThumb = {'fg': {},                   'bg': '#BBBBBB'}
 
 " Syntax colors:
-let s:clrGray               = {'gui': '#808080', 'cterm256': '244'}
-let s:clrSlateGrey          = {'gui': '#646695', 'cterm256': '60'}
-let s:clrSteelBlue          = {'gui': '#2F8DD0', 'cterm256': '32'}
-let s:clrBlueGreen          = {'gui': '#267f99', 'cterm256': '60'}
-let s:clrBlue               = {'gui': '#0061C2', 'cterm256': '25'}
-let s:clrDarkBlue           = {'gui': '#004C99', 'cterm256': '24'}
-let s:clrLightBlue          = {'gui': '#0070E0', 'cterm256': '26'}
-let s:clrSlateBlue          = {'gui': '#8250df', 'cterm256': '28'}
-let s:clrGreen              = {'gui': '#6A9955', 'cterm256': '65'}
-let s:clrLightGreen         = {'gui': '#B5CEA8', 'cterm256': '151'}
-let s:clrLightLightGreen    = {'gui': '#c8fac8', 'cterm256': '194'}
-let s:clrRed                = {'gui': '#f32a2a', 'cterm256': '196'}
-let s:clrOrange             = {'gui': '#e87649', 'cterm256': '173'}
-let s:clrLightRed           = {'gui': '#c74b4b', 'cterm256': '167'}
-let s:clrYellowOrange       = {'gui': '#d19108', 'cterm256': '172'}
-let s:clrYellow             = {'gui': '#ffff66', 'cterm256': '142'}
-let s:clrBrown              = {'gui': '#74531f', 'cterm256': '142'}
-let s:clrPink               = {'gui': '#ffcccc', 'cterm256': '169'}
-let s:clrDarkPink           = {'gui': '#e39595', 'cterm256': '169'}
-let s:clrPurple             = {'gui': '#c843bd', 'cterm256': '169'}
-let s:clrSilver             = {'gui': '#ab9999', 'cterm256': '247'}
+let s:clrGray               = '#808080'
+let s:clrSlateGrey          = '#646695'
+let s:clrSteelBlue          = '#2F8DD0'
+let s:clrBlueGreen          = '#267f99'
+let s:clrBlue               = '#0061C2'
+let s:clrDarkBlue           = '#006B88'
+let s:clrLightBlue          = '#007BFF'
+let s:clrSlateBlue          = '#8250df'
+let s:clrGreen              = '#6A9955'       "for comments
+let s:clrDarkGreen          = '#1f883d'
+let s:clrLightGreen         = '#B5CEA8'
+let s:clrPaleGreen          = '#aceebb'
+let s:clrBrightGreen        = '#b4ffb4'
+let s:clrRed                = '#f32a2a'
+let s:clrOrange             = '#e87649'
+let s:clrLightRed           = '#c74b4b'
+let s:clrYellowOrange       = '#d19108'
+let s:clrYellow             = '#ffff66'
+let s:clrBrown              = '#74531f'
+let s:clrPink               = '#ffcccc'
+let s:clrDarkPink           = '#e39595'
+let s:clrPurple             = '#c843bd'
+let s:clrSilver             = '#ab9999'
 
 " UI (built-in)
 "    <sid>hi(GROUP, FOREGROUND, BACKGROUND, ATTRIBUTE, SPECIAL)
@@ -530,15 +539,15 @@ call <sid>hi('texDocTypeArgs', s:clrBrown, {}, 'none', {})
 " GIT (built-in)
 call <sid>hi('gitcommitHeader', s:clrGray, {}, 'none', {})
 call <sid>hi('gitcommitOnBranch', s:clrGray, {}, 'none', {})
-call <sid>hi('gitcommitBranch', s:clrSlateBlue, {}, 'none', {})
+call <sid>hi('gitcommitBranch', s:clrDarkBlue, {}, 'none', {})
 call <sid>hi('gitcommitComment', s:clrGray, {}, 'none', {})
 call <sid>hi('gitcommitSelectedType', s:clrGreen, {}, 'none', {})
 hi! link gitcommitSelectedFile gitcommitSelectedType
 call <sid>hi('gitcommitDiscardedType', s:clrRed, {}, 'none', {})
 hi! link gitcommitDiscardedFile gitcommitDiscardedType
 hi! link gitcommitOverflow gitcommitDiscardedType
-call <sid>hi('gitcommitSummary', s:clrSlateBlue, {}, 'none', {})
-call <sid>hi('gitcommitBlank', s:clrSlateBlue, {}, 'none', {})
+call <sid>hi('gitcommitSummary', s:clrDarkBlue, {}, 'none', {})
+call <sid>hi('gitcommitBlank', s:clrDarkBlue, {}, 'none', {})
 
 " Lua:
 call <sid>hi('luaFuncCall', s:clrSlateBlue, {}, 'none', {})
